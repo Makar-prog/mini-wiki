@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>МініВіки — Твоя енциклопедія</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f6f3ee;
+    --card-bg: #ffffff;
+    --dark: #1b1b2f;
+    --accent: #c9a94e;
+    --text: #3a3a3a;
+    --text-light: #7a7265;
+    --border: #e4dfd6;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--dark);
+    padding: 36px 24px 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 50%, rgba(201,169,78,.12) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 80% 40%, rgba(201,169,78,.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    position: relative; z-index:1;
+  }
+  .logo-row { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; cursor: pointer; }
+  .logo-icon { font-size: 40px; }
+  .logo-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 700;
+    color: #f0e6d3; letter-spacing: .5px;
+  }
+  .logo-sub { font-size: 13px; color: #6a6a7e; font-style: italic; margin-top: 2px; }
+
+  #search-input {
+    width: 100%;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    border: 1.5px solid #2e2e4a;
+    border-radius: 12px;
+    background: #15152a;
+    color: #f0e6d3;
+    outline: none;
+    transition: border-color .25s;
+  }
+  #search-input:focus { border-color: var(--accent); }
+  #search-input::placeholder { color: #5a5a6e; }
+
+  /* ─── CATEGORIES ─── */
+  .cat-bar {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    max-width: 860px; margin: 22px auto 0;
+    padding: 0 24px;
+  }
+  .cat-btn {
+    padding: 7px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    background: transparent;
+    color: var(--text-light);
+    font-size: 13px; font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .cat-btn:hover { border-color: var(--accent); color: var(--dark); }
+  .cat-btn.active { background: var(--dark); color: #f0e6d3; border-color: var(--dark); }
+
+  /* ─── STATS ─── */
+  .stats { max-width: 860px; margin: 14px auto 0; padding: 0 24px; }
+  .stats span { font-size: 13px; color: var(--text-light); font-style: italic; }
+
+  /* ─── GRID ─── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+    max-width: 860px;
+    margin: 16px auto 50px;
+    padding: 0 24px;
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px 18px;
+    cursor: pointer;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s;
+    display: flex; flex-direction: column;
+    min-height: 210px;
+    animation: cardIn .4s ease both;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 32px rgba(0,0,0,.1);
+    border-color: var(--accent);
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .card-cat {
+    font-size: 10px; text-transform: uppercase;
+    letter-spacing: 1.8px; color: var(--text-light);
+    font-weight: 600;
+  }
+  .card-arrow { font-size: 18px; color: var(--border); transition: color .2s; }
+  .card:hover .card-arrow { color: var(--accent); }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px; font-weight: 700;
+    color: var(--dark); margin-bottom: 10px; line-height: 1.3;
+  }
+  .card-summary { font-size: 13.5px; color: var(--text-light); line-height: 1.65; flex: 1; }
+
+  .card-bottom { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+  .card-read { font-size: 13px; color: var(--dark); font-weight: 600; letter-spacing: .4px; }
+
+  /* ─── EMPTY ─── */
+  .empty {
+    grid-column: 1/-1;
+    text-align: center; padding: 70px 20px;
+  }
+  .empty-icon { font-size: 50px; }
+  .empty p { color: var(--text-light); font-size: 16px; margin-top: 14px; }
+
+  /* ─── ARTICLE PAGE ─── */
+  .article-page { display: none; max-width: 720px; margin: 0 auto; padding: 36px 24px 70px; }
+  .article-page.show { display: block; animation: fadeIn .35s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  .back-btn {
+    background: none;
+    border: 1.5px solid var(--dark);
+    color: var(--dark);
+    padding: 8px 20px; border-radius: 9px;
+    font-size: 14px; font-family: 'Inter', sans-serif;
+    cursor: pointer; margin-bottom: 34px;
+    transition: all .2s;
+  }
+  .back-btn:hover { background: var(--dark); color: #fff; }
+
+  .art-cat-badge {
+    display: inline-block;
+    font-size: 10px; text-transform: uppercase; letter-spacing: 2px;
+    color: #fff; background: var(--dark);
+    padding: 5px 14px; border-radius: 14px;
+    margin-bottom: 18px; font-weight: 600;
+  }
+  .art-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px; font-weight: 700;
+    color: var(--dark); line-height: 1.2; margin-bottom: 14px;
+  }
+  .art-summary {
+    font-size: 16.5px; color: var(--text-light);
+    line-height: 1.7; font-style: italic;
+    border-left: 3px solid var(--accent);
+    padding-left: 18px; margin-bottom: 16px;
+  }
+  .tag-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tag {
+    font-size: 12px; color: var(--text-light);
+    background: #ede9e2; padding: 4px 12px;
+    border-radius: 12px;
+  }
+  .art-divider { height: 1px; background: var(--border); margin: 28px 0; }
+  .art-body p {
+    font-size: 15.5px; line-height: 1.9;
+    color: #4a4a4a; margin-bottom: 20px;
+    text-align: justify;
+  }
+  .art-footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .art-footer p { font-size: 12px; color: #9a9080; font-style: italic; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--dark); padding: 24px;
+    text-align: center;
+  }
+  footer p { font-size: 13px; color: #5a5a6e; }
+
+  /* ─── MAIN TOGGLE ─── */
+  #main-view { }
+  #main-view.hide { display: none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER (always visible on main) -->
+<header id="header">
+  <div class="header-inner">
+    <div class="logo-row" onclick="goHome()">
+      <span class="logo-icon">📚</span>
+      <div>
+        <div class="logo-title">МініВіки</div>
+        <div class="logo-sub">Твоя мінімальна енциклопедія</div>
+      </div>
+    </div>
+    <input type="text" id="search-input" placeholder="Шукати статті..." oninput="renderCards()" />
+  </div>
+</header>
+
+<!-- CATEGORIES + GRID (main view) -->
+<div id="main-view">
+  <div class="cat-bar" id="cat-bar"></div>
+  <div class="stats"><span id="stats-text"></span></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- ARTICLE PAGE -->
+<div class="article-page" id="article-page">
+  <button class="back-btn" onclick="goHome()">← Назад</button>
+  <span class="art-cat-badge" id="art-cat"></span>
+  <h1 class="art-title" id="art-title"></h1>
+  <p class="art-summary" id="art-summary"></p>
+  <div class="tag-row" id="art-tags"></div>
+  <div class="art-divider"></div>
+  <div class="art-body" id="art-body"></div>
+  <div class="art-footer"><p>Останнє редагування: 1 лютого 2025</p></div>
+</div>
+
+<footer><p>МініВіки — демонстрційний проект</p></footer>
+
+<script>
+const articles = [
+  {
+    id: 1, title: "Україна", category: "Країни",
+    summary: "Україна — держава у Східній Європі, друга за площею в Європі після Росії.",
+    content: [
+      "Україна — унітарна республіканська держава у Східній Європі. Її площа складає 603 550 км², що робить її другою за розмістом державою в Європі після Росії. Столицею та найбільшим містом є Київ.",
+      "Історія України нараховує тисячелітнє провадження. িа територія була населена з древніх часів, аঅUkrainian identity crystallized through centuries of cultural development. Україна була частиною Радянського Союзу з 1922 по 1991 року, після чого здобрила незалежність.",
+      "Економика України базується на сільськогосподарському секторі, промисловості та послугах. Країна є одним з найбільших виробників зерна та сонячної олії у світі.",
+      "За культурою та традиціями, Україна відома своїми вишиванками, песнями, танцями та кухнею, включаючи борщ, вареники та медоуху."
+    ],
+    tags: ["Європа", "Культура", "Історія"]
+  },
+  {
+    id: 2, title: "Місяць", category: "Космос",
+    summary: "Місяць — естественний супутник Землі та п'ятий за розмір супутник у Сонячній системі.",
+    content: [
+      "Місяць — єдиний естественний супутник Землі. Його діаметр складає 3 474 км, що робить його п'ятим за розмір супутником у Сонячній системі. Відстань від Землі до Місяця складає в середньому 384 400 км.",
+      "Місяць здійснює повний оберт навколо Землі протягом 29,5 днів, що відповідає одному місячному циклу. Через це явище ми бачимо різні фази Місяця: новий, серп, половина та повний.",
+      "Поверхня Місяця покрита кратерами, утвореними ударом метеоритів протягом мільярдів років. Найбільший кратер — Басейн Орієнталі, діаметр якого складає більше 900 км.",
+      "У 1969 році люди впервше ступили на поверхню Місяця під час місії Apollo 11. Астронавт Нейл Армстронг став першим чоловіком, хто крокнув на Місяць."
+    ],
+    tags: ["Космос", "Наука", "Природа"]
+  },
+  {
+    id: 3, title: "Інтернет", category: "Технология",
+    summary: "Інтернет — глобальна мережа комп'ютерних зв'язків, що з'єднує мільярди пристроїв по всьому світу.",
+    content: [
+      "Інтернет — глобальна система об'єднаних комп'ютерних мережей, що забезпечує зв'язок між мільярдами пристроїв по всій планеті. Він заснований на протоколах TCP/IP, що дозволяють різним системам спілкуватися між собою.",
+      "Історія Інтернету починається з проекту ARPANET у 1969 році, ініціованого Міністерством оборони США. Спочатку він використовувався для передачі даних між декількома університетами та дослідними центрами.",
+      "З появою World Wide Web у 1991 році, придуманого Тімом Бернерс-Ліом, Інтернет став доступним для широкої громадності. Веб-сайти та веб-браузери стали основними інструментами для навігації в мережі.",
+      "Сьогодні більше 5 мільярдів людей по всьому світу мають доступ до Інтернету. Він використовується для комунікації, навчання, розваги, бізнесу та безкількох інших цілей."
+    ],
+    tags: ["Технология", "Наука", "Історія"]
+  },
+  {
+    id: 4, title: "Класична Музика", category: "Культура",
+    summary: "Класична музика — традиція музичної композиції, що зросла з європейської культури протягом декількох періодів.",
+    content: [
+      "Класична музика — традиція музичної композиції та виконання, що зросла з європейської культури протягом кількох півolar. Її корінь лежить в церковній музиці Середньовіка та Ренесансу.",
+      "Відомі композитори класичної музики включають Людвига ван Беетховена, Вольфганга Амадея Моцарта та Йоганна Себастіана Баха. Їх творчість досі виконується та цінується на всьому світі.",
+      "Основні жанри класичної музики включають симфонії, концерти, опери, сонати та камерну музику. Кожен жанр має свою власну структуру та традиції виконання.",
+      "Сьогодні класична музика виконується на великих концертних залах та фестивалях по всьому світу. Її влияння видноєтся в різних сучасних музичних напрямках, від джазу до кінематографічної музики."
+    ],
+    tags: ["Музика", "Культура", "Історія"]
+  },
+  {
+    id: 5, title: "Океани", category: "Природа",
+    summary: "Океани покривають більше 70% поверхні Землі та містять більше 96% всієї води на планеті.",
+    content: [
+      "Океани — огромні тілки солоної води, що покривають більше 70% поверхні Землі. Вони містять більше 96% всієї води на планеті і грають ключову роль у регулюванні періоду та підтримці морських екосистем.",
+      "Світ має п'ять основних океанів: Тихий, Атлантичний, Індійський, Арктичний та Південний (Антарктичний). Тихий океан є найбільшим, покриваючи більше однієї третіої поверхні Землі.",
+      "Глибина океанів varies значительно. Середня глибина складає більше 3 688 метрів, тоді як найглибша точка — Марианська впадина — досягає більше 11 000 метрів.",
+      "Океани є домом для найбільшої різноманіття life на Землі. Від мікроскопічних планктонів до колоссальних китів, морские екосистеми підтримують мільйони видів організмів."
+    ],
+    tags: ["Природа", "Наука", "Періоди"]
+  },
+  {
+    id: 6, title: "Комп'ютери", category: "Технология",
+    summary: "Комп'ютери — електронні пристрої, здатні обробляти, зберігати та передавати інформацію за допомогою програм.",
+    content: [
+      "Комп'ютер — електронний пристрій, здатний обробляти інформацію за допомогою програмного забезпечення. Сучасні комп'ютери мають складну архітекруру, включаючи процесор, память та інші компоненти.",
+      "Історія комп'ютерів починається з механічних обчислювальних пристроїв 17-го періоду. Перший електронний комп'ютер ENIAC був побудований у 1945 році та займав почти ціле помещення.",
+      "З появою транзисторів та інтегральних схем у 1950–60-х році комп'ютери стали значно меншими та потужнішими. Поава персональних комп'ютерів у 1980-х років сделала їх доступними для широкої громадності.",
+      "Сьогодні комп'ютери охватляють всё від смартфонів до суперкомп'ютерів. Вони використовуються в кожній сфері людної діяльності: від освіти та бізнесу до розваги та науки."
+    ],
+    tags: ["Технология", "Наука", "Історія"]
+  },
+  {
+    id: 7, title: "Сонце", category: "Космос",
+    summary: "Сонце — зірка, навколо якої обертається Земля та інші планети Сонячної системи.",
+    content: [
+      "Сонце — звіздка, яка знаходиться в центрі нашої Сонячної системи. Воно складається преимущественно з водороду та гелію та генерує енергію через ядерний синтез.",
+      "Діаметр Сонця складає більше 1,4 мільйона км, що робить його більше 109 разів більшим за Землю. Відстань від Землі до Сонця складає в середньому 149,6 мільйонів км.",
+      "Сонце забезпечує почти всю енергію, необхідну для підтримки життя на Землі. Його світло та тепло грають ключову роль в процесах фотосинтезу та регулюванні періоду планети.",
+      "Вік Сонця складає більше 4,6 мільярда років. За научними оценками, воно продовжить свою діяльність ще більше 5 мільярдів років до того, як вичерпнути своє ядерне паливе."
+    ],
+    tags: ["Космос", "Наука", "Природа"]
+  },
+  {
+    id: 8, title: "Їжа та Кухня", category: "Культура",
+    summary: "Їжа та кухня — відбиток культурних традицій, способу життя та періоду людних цивілізацій.",
+    content: [
+      "Їжа та кухня — неотъемлема частина культури кожної цивілізації. Різні регіони світу розвивли власні унікальні кулінарні традиції, що відбивають їх історію та природні ресурси.",
+      "Українська кухня відома своїм борщом, варениками та салом. Ці страви маємо глибоко укоренені традиції, що передаються з покоління в покоління.",
+      "Східноазіатська кухня включає суші, лапши та дамплинги. Європейська кухня відома своїми сирами, хлібом та мясними блюдами. Кожна традиція має свою власну философію та техніку приготування.",
+      "Сьогодні глобальна кухня дозволяє людям пробувати страви з будь-якої кутки світу. Фузіон-кухня, яка комбінує елементи різних традиційних кухень, стає все більш популярною."
+    ],
+    tags: ["Культура", "Їжа", "Традиції"]
+  }
+];
+
+const categories = ["Усі", ...new Set(articles.map(a => a.category))];
+let activeCategory = "Усі";
+
+// Build category buttons
+const catBar = document.getElementById('cat-bar');
+categories.forEach(cat => {
+  const btn = document.createElement('button');
+  btn.className = 'cat-btn' + (cat === 'Усі' ? ' active' : '');
+  btn.textContent = cat;
+  btn.onclick = () => {
+    activeCategory = cat;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderCards();
+  };
+  catBar.appendChild(btn);
+});
+
+function getFiltered() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  return articles.filter(a => {
+    const matchQ = a.title.toLowerCase().includes(q) || a.summary.toLowerCase().includes(q);
+    const matchC = activeCategory === 'Усі' || a.category === activeCategory;
+    return matchQ && matchC;
+  });
+}
+
+function renderCards() {
+  const grid = document.getElementById('grid');
+  const filtered = getFiltered();
+  document.getElementById('stats-text').textContent = filtered.length + ' статті найдено';
+
+  grid.innerHTML = '';
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><p>Нічого не знайдено. Попробуйте інший запит.</p></div>`;
+    return;
+  }
+  filtered.forEach((art, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.animationDelay = i * 0.06 + 's';
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-cat">${art.category}</span>
+        <span class="card-arrow">→</span>
+      </div>
+      <h2 class="card-title">${art.title}</h2>
+      <p class="card-summary">${art.summary}</p>
+      <div class="card-bottom"><span class="card-read">Читати далі</span></div>
+    `;
+    card.onclick = () => openArticle(art);
+    grid.appendChild(card);
+  });
+}
+
+function openArticle(art) {
+  document.getElementById('header').style.display = 'none';
+  document.getElementById('main-view').classList.add('hide');
+  document.getElementById('cat-bar').style.display = 'none';
+
+  document.getElementById('art-cat').textContent = art.category;
+  document.getElementById('art-title').textContent = art.title;
+  document.getElementById('art-summary').textContent = art.summary;
+  document.getElementById('art-tags').innerHTML = art.tags.map(t => `<span class="tag">#${t}</span>`).join('');
+  document.getElementById('art-body').innerHTML = art.content.map(p => `<p>${p}</p>`).join('');
+
+  const page = document.getElementById('article-page');
+  page.classList.remove('show');
+  void page.offsetWidth; // trigger reflow for animation
+  page.classList.add('show');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+  document.getElementById('header').style.display = '';
+  document.getElementById('main-view').classList.remove('hide');
+  document.getElementById('cat-bar').style.display = '';
+  document.getElementById('article-page').classList.remove('show');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Initial render
+renderCards();
+</script>
+</body>
+</html>
